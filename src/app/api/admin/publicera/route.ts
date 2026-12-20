@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import { NextResponse } from "next/server";
 import { createHash, timingSafeEqual } from "node:crypto";
 import {
@@ -294,6 +295,5 @@ export async function POST(request: Request) {
     return fel(502, "Kunde inte publicera — försök igen om en stund. Din text är sparad i formuläret.");
   }
 
-  const sajt = process.env.NEXT_PUBLIC_SITE_URL ?? "https://rickardjavanainen.se";
-  return NextResponse.json({ ok: true, slug, url: `${sajt}/nyheter/${slug}` });
+  return NextResponse.json({ ok: true, slug, url: `${SITE_URL}/nyheter/${slug}` });
 }

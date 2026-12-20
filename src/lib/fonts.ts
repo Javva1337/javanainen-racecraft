@@ -1,4 +1,4 @@
-import { Archivo, Geist, Geist_Mono, Inter } from "next/font/google";
+import { Anton, Archivo, Inter } from "next/font/google";
 
 /** Rubriker: Archivo (variabel, med width-axel för expanderat motorsportuttryck) */
 export const archivo = Archivo({
@@ -15,15 +15,9 @@ export const inter = Inter({
   display: "swap",
 });
 
-/** Startsidan (Ben 1:1): Geist + Geist Mono — laddas bara där variablerna används */
-export const geist = Geist({
+export const anton = Anton({
+  weight: "400",
   subsets: ["latin"],
-  variable: "--font-geist",
-  display: "swap",
-});
-
-export const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-geist-mono",
+  variable: "--font-anton",
   display: "swap",
 });

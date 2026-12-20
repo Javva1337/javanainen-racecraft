@@ -6,6 +6,7 @@ export const alt = "Media — Rickard Javanainen";
 
 export default async function Image() {
   return buildOgImage({
+    lang: "en",
     title: "Media",
     subtitle: "Images from the track, the paddock and the podium",
   });

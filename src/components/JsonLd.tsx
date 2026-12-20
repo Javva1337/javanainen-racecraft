@@ -159,13 +159,13 @@ export function SportsEventJsonLd({ lang = "sv" }: { lang?: "sv" | "en" }) {
 }
 
 /** SportsEvent för /vm-2026/nations-cup, med semifinaler och finaler som subEvents. */
-export function NationsCupJsonLd() {
-  const shared = kwcEventFields("sv");
+export function NationsCupJsonLd({lang="sv"}:{lang?:"sv"|"en"}) {
+  const shared = kwcEventFields(lang);
   const data = {
     "@context": "https://schema.org",
     "@type": "SportsEvent",
     name: "KWC Nations Cup 2026",
-    alternateName: "Nations Cup — lagtävlingen i hyrkart-VM 2026",
+    alternateName: lang==="sv"?"Nations Cup, lagtävlingen i hyrkart-VM 2026":"Nations Cup, Kart World Championship team event",
     sport: "Rental karting",
     startDate: "2026-07-25",
     endDate: "2026-07-26",
@@ -214,8 +214,8 @@ export function NationsCupJsonLd() {
         performer: KWC_PERFORMER,
       },
     ],
-    inLanguage: "sv-SE",
-    description:
+    inLanguage: lang==="sv"?"sv-SE":"en",
+    description: lang==="en"?`Team Sweden finished ${KWC.nationsCupResult2026.en} at Vandel Kart in Denmark.`:
       `Lagtävlingen i hyrkart-VM 2026. Semifinaler 25 juli, finaler 26 juli på Vandel Kart i Danmark. Sverige körde med fyra förare, lottades till semifinal B och slutade ${KWC.nationsCupResult2026.sv}.`,
   };
   return (

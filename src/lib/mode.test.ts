@@ -1,8 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { getSiteMode, getVmDay } from "./mode";
 
-const CEST = (y: number, m: number, d: number, h = 0) =>
-  Date.UTC(y, m - 1, d, h - 2);
+const CEST = (y: number, m: number, d: number, h = 0) => Date.UTC(y, m - 1, d, h - 2);
 
 describe("getSiteMode", () => {
   test("före 22 juli 2026 → before", () => {
@@ -43,4 +42,14 @@ describe("getVmDay", () => {
   test("dag 11 den 1 augusti (sista dagen)", () => {
     expect(getVmDay(CEST(2026, 8, 1, 12))).toBe(11);
   });
+});
+
+import { getCupMode } from "./mode";
+import { KWC } from "./site";
+test("Nations Cup slutar medan individuella VM-veckan fortfarande pågår", () => {
+  expect(getCupMode(KWC.nationsCupStart - 1)).toBe("before");
+  expect(getCupMode(KWC.nationsCupStart)).toBe("during");
+  expect(getCupMode(KWC.nationsCupEnd - 1)).toBe("during");
+  expect(getCupMode(KWC.nationsCupEnd)).toBe("after");
+  expect(getSiteMode(KWC.nationsCupEnd)).toBe("during");
 });

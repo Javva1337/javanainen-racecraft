@@ -18,8 +18,10 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const { frontmatter } = article;
   const isRaceReport = typeof frontmatter.day === "number";
   return buildOgImage({
-    title: frontmatter.title,
-    subtitle: frontmatter.description,
+    title: article.isFallback ? "Nations Cup final (in Swedish)" : frontmatter.title,
+    subtitle: article.isFallback
+      ? "This report is available in Swedish only."
+      : frontmatter.description,
     day: frontmatter.day,
     keyStat: isRaceReport ? frontmatter.standing : undefined,
     date: formatDate(frontmatter.date, "en"),

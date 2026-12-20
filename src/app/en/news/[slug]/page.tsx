@@ -17,20 +17,24 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!article) return {};
   const { frontmatter } = article;
   return {
-    title: frontmatter.title,
-    description: frontmatter.description,
+    title: article.isFallback ? "Race report in Swedish" : frontmatter.title,
+    description: article.isFallback
+      ? "This report by Rickard Javanainen is available in Swedish only."
+      : frontmatter.description,
     alternates: {
       canonical: `/en/news/${slug}`,
       languages: {
         "sv-SE": `/nyheter/${slug}`,
-        "en": `/en/news/${slug}`,
+        en: `/en/news/${slug}`,
         "x-default": `/nyheter/${slug}`,
       },
     },
     openGraph: {
       type: "article",
-      title: frontmatter.title,
-      description: frontmatter.description,
+      title: article.isFallback ? "Race report in Swedish" : frontmatter.title,
+      description: article.isFallback
+        ? "This report by Rickard Javanainen is available in Swedish only."
+        : frontmatter.description,
       publishedTime: frontmatter.date,
       url: `/en/news/${slug}`,
       locale: "en_US",

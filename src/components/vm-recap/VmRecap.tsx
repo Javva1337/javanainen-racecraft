@@ -1,71 +1,80 @@
 import Link from "next/link";
-import { DICT, type Lang } from "@/lib/dictionary";
+import type { Lang } from "@/lib/dictionary";
 import { KWC } from "@/lib/site";
-import { chartPoints, getVmRecap } from "@/lib/vm-recap";
-import { RecapChart } from "./RecapChart";
-import { RecapStats, type RecapStatItem } from "./RecapStats";
-
-/**
- * Full "efter VM"-recap på /vm-2026: nyckeltal + veckokurvan.
- * Serverkomponent — äger data och text; klientbarnen äger bara rörelsen.
- */
+import { ALL_HEATS } from "@/lib/heats";
+import { chartPathD, chartPoints, getVmRecap } from "@/lib/vm-recap";
+import { Arrow, href } from "../ArchiveLinks";
 export function VmRecap({ lang }: { lang: Lang }) {
   const recap = getVmRecap(lang);
-  if (recap === null) return null;
-
-  const t = DICT[lang].recap;
-  const newsBase = lang === "sv" ? "/nyheter" : "/en/news";
-
-  const stats: RecapStatItem[] = [
-    {
-      value: recap.stats.finalStanding,
-      suffix: lang === "sv" ? ":a" : "st",
-      detail: lang === "sv" ? `av ${recap.stats.fieldSize}` : `of ${recap.stats.fieldSize}`,
-      label: t.statFinal,
-    },
-    { value: recap.stats.heatsRaced, label: t.statHeats },
-    { value: recap.stats.podiums, label: t.statPodiums },
-    { value: t.statSemiValue, label: t.statSemi },
-  ];
-
+  if (!recap) return null;
+  const { stats, days } = recap;
+  const sv = lang === "sv";
+  const points = chartPoints(days);
   return (
-    <section className="mb-16" aria-labelledby="recap-heading">
-      <h2 id="recap-heading" className="heading-caps mb-3 text-2xl font-bold text-snow">
-        {t.heading}
-      </h2>
-      <p className="mb-8 max-w-2xl text-mist">{t.intro(KWC.result2026[lang])}</p>
-
-      <RecapStats items={stats} />
-
-      <div className="mt-10 border border-line bg-midnight-800 p-5 sm:p-8">
-        <h3 className="heading-caps text-lg font-bold text-snow">{t.journeyHeading}</h3>
-        <p className="mb-8 mt-1 text-sm text-mist-dim">{t.journeyIntro}</p>
-        <RecapChart
-          points={chartPoints(recap.days)}
-          nationsCup={recap.nationsCup}
-          lang={lang}
-          labels={{
-            /* KWC-konstanten är tvåspråkig — vm-status.json:s position är
-               bara svensk och får aldrig maskinöversättas */
-            ncLabel: t.ncLabel(KWC.nationsCupResult2026[lang]),
-            chartAria: t.chartAria,
-            // Förberäknad per dag — funktioner går inte över RSC-gränsen
-            // till klientkomponenten RecapChart.
-            dayAria: Object.fromEntries(
-              recap.days.map((d) => [d.day, t.dayAria(d.day, d.standing)]),
-            ),
-          }}
-        />
+    <>
+      <div className="pair">
+        <strong className="display text-flagyellow">{KWC.result2026[lang]}</strong>
+        <p>
+          {sv
+            ? `Jag tog ${stats.podiums} pallplatser på ${ALL_HEATS.length} kvalheat och gick till semifinal. Det blev ${stats.heatsRaced} heat totalt. Där tog mitt VM slut.`
+            : `I took ${stats.podiums} podiums in ${ALL_HEATS.length} qualifying heats. My run ended in the semifinal, bringing my total to ${stats.heatsRaced} heats.`}
+        </p>
       </div>
-
-      <p className="mt-6">
-        <Link
-          href={`${newsBase}/${KWC.finalReportSlug}`}
-          className="text-flagblue-bright underline underline-offset-4 transition-colors duration-200 hover:text-snow"
-        >
-          {t.finalReportCta}
-        </Link>
-      </p>
-    </section>
+      <Link className="line-link" href={href("/nyheter/" + KWC.finalReportSlug, lang)}>
+        {sv ? "Läs om semifinalen i kart 40" : "Read about the semifinal in kart 40"}
+        <Arrow />
+      </Link>
+      <section id="recap-heading" className="section">
+        <h2 className="display">{sv ? "Dag för dag" : "Day by day"}</h2>
+        <p>
+          {sv
+            ? "Linjen visar min totalplacering efter varje tävlingsdag. Ju högre upp på kurvan, desto närmare ledningen. P2 betyder andra plats i ett heat. Välj en dag för att läsa rapporten."
+            : "The line shows my overall position at the end of each race day. Higher up means closer to the lead. P2 in a heat means second place. Select a day to read the report."}
+        </p>
+        <div className="plot" aria-hidden="true">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+            <path
+              d={chartPathD(points)}
+              fill="none"
+              stroke="var(--accent)"
+              strokeWidth="3"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+          {points.map(({ day, x, y }) => (
+            <span key={day.day} style={{ left: x + "%", top: y + "%" }}>
+              P{day.standing}
+            </span>
+          ))}
+        </div>
+        <table className="results">
+          <thead>
+            <tr>
+              <th>{sv ? "Rapport" : "Report"}</th>
+              <th>{sv ? "Bästa kvalheat" : "Best qualifying heat"}</th>
+              <th>{sv ? "Totalt" : "Overall"}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {days.map((day) => (
+              <tr key={day.day}>
+                <th scope="row">
+                  <Link className="inline-link" href={href("/nyheter/" + day.slug, lang)}>
+                    {sv ? "Dag" : "Day"} {day.day}
+                  </Link>
+                </th>
+                <td>
+                  {day.bestFinish ??
+                    (sv ? "Semifinal, inget kvalheat" : "Semifinal, no qualifying heat")}
+                </td>
+                <td>
+                  <strong>P{day.standing}</strong>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    </>
   );
 }

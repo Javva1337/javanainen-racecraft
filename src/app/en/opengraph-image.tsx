@@ -7,6 +7,7 @@ export const alt = "Rickard Javanainen · SWE — Kart World Championship 2026";
 
 export default async function Image() {
   return buildOgImage({
+    lang: "en",
     title: "Rickard Javanainen",
     subtitle: TAGLINE.en,
   });

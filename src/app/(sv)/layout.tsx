@@ -1,18 +1,8 @@
-import { Header } from "@/components/Header";
-import { ChromeGate, MainGate } from "@/components/ChromeGate";
-import { Footer } from "@/components/Footer";
-import { getSiteMode } from "@/lib/mode";
+import { SiteFrame, siteMetadata } from "@/components/SiteFrame";
+export { viewport } from "@/components/SiteFrame";
 
-export default function SwedishLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <>
-      <ChromeGate>
-        <Header lang="sv" mode={getSiteMode()} />
-      </ChromeGate>
-      <MainGate>{children}</MainGate>
-      <ChromeGate>
-        <Footer lang="sv" />
-      </ChromeGate>
-    </>
-  );
+export const metadata = siteMetadata("sv");
+
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return <SiteFrame lang="sv">{children}</SiteFrame>;
 }

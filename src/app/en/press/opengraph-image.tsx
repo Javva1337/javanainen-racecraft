@@ -6,6 +6,7 @@ export const alt = "Press — Rickard Javanainen";
 
 export default async function Image() {
   return buildOgImage({
+    lang: "en",
     title: "Press",
     subtitle: "Downloadable images, bio in English and Swedish, and a fact sheet",
   });

@@ -1,3 +1,4 @@
+import { PATH_MAP } from "@/lib/dictionary";
 import type { MetadataRoute } from "next";
 import { getAllArticles } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
@@ -17,35 +18,15 @@ function bilingualAlternates(svPath: string, enPath: string) {
   };
 }
 
-const BILINGUAL_PAIRS: Array<[sv: string, en: string]> = [
-  ["", "/en"],
-  ["/vm-2026", "/en/vm-2026"],
-  ["/nyheter", "/en/news"],
-  ["/karriar", "/en/career"],
-  ["/om", "/en/about"],
-  ["/partners", "/en/partners"],
-  ["/media", "/en/media"],
-  ["/kontakt", "/en/contact"],
-  ["/press", "/en/press"],
-];
-
-const SV_ONLY_PAGES: string[] = ["/vm-2026/nations-cup"];
-
 export default function sitemap(): MetadataRoute.Sitemap {
-  const bilingualPages = BILINGUAL_PAIRS.flatMap(([sv, en]) =>
+  const bilingualPages = PATH_MAP.flatMap(([sv, en]) =>
     [sv, en].map((route) => ({
       url: `${SITE_URL}${route}`,
       changeFrequency: "weekly" as const,
-      priority: route === "" || route === "/vm-2026" ? 1 : 0.7,
+      priority: route === "/" || route === "/vm-2026" ? 1 : 0.7,
       alternates: bilingualAlternates(sv, en),
     })),
   );
-
-  const svOnlyPages = SV_ONLY_PAGES.map((route) => ({
-    url: `${SITE_URL}${route}`,
-    changeFrequency: "weekly" as const,
-    priority: 0.7,
-  }));
 
   const articles = getAllArticles("sv").flatMap((article) => {
     const sv = `/nyheter/${article.slug}`;
@@ -68,5 +49,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ];
   });
 
-  return [...bilingualPages, ...svOnlyPages, ...articles];
+  return [...bilingualPages, ...articles];
 }

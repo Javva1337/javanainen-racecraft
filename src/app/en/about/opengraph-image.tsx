@@ -1,12 +1,12 @@
 import { buildOgImage, OG_CONTENT_TYPE, OG_SIZE } from "@/lib/og";
-
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
-export const alt = "About Rickard — Rickard Javanainen";
-
+export const alt = "About me · Rickard Javanainen";
 export default async function Image() {
   return buildOgImage({
-    title: "About Rickard",
-    subtitle: "From Dalarna to the world stage — the story in six chapters",
+    lang: "en",
+    title: "About me",
+    subtitle:
+      "Growing up in Dalarna, racing school in Mjölby and preparing for the Worlds on just a few drives a year.",
   });
 }
