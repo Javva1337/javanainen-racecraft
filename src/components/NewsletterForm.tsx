@@ -1,5 +1,6 @@
 "use client";
 
+import { firstInvalidField } from "@/lib/required-fields";
 import { useState } from "react";
 import { DICT, type Lang } from "@/lib/dictionary";
 import { CONTACT_EMAIL } from "@/lib/site";
@@ -13,6 +14,7 @@ export function NewsletterForm({ lang }: { lang: Lang }) {
   const [status, setStatus] = useState<Status>("idle");
   const t = DICT[lang].newsletter;
 
+  const [invalid, setInvalid] = useState(false);
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -20,6 +22,13 @@ export function NewsletterForm({ lang }: { lang: Lang }) {
     const name = data.get("name");
     const email = data.get("email");
     const company = data.get("company"); // honeypot
+    const invalidField = firstInvalidField(form);
+    setInvalid(!!invalidField);
+    if (invalidField) {
+      setStatus("idle");
+      invalidField.focus();
+      return;
+    }
     setStatus("pending");
     try {
       const res = await fetch("/api/nyhetsbrev", {
@@ -36,11 +45,15 @@ export function NewsletterForm({ lang }: { lang: Lang }) {
   }
 
   if (status === "success") {
-    return <p className="text-sm leading-relaxed text-mist">{t.success}</p>;
+    return (
+      <p role="status" className="text-sm leading-relaxed text-mist">
+        {t.success}
+      </p>
+    );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="newsletter-form space-y-2">
+    <form noValidate onSubmit={handleSubmit} className="newsletter-form space-y-2">
       <input
         type="text"
         name="name"
@@ -85,10 +98,20 @@ export function NewsletterForm({ lang }: { lang: Lang }) {
         .
       </p>
 
+      {invalid && (
+        <p role="alert">
+          {lang === "sv"
+            ? "Fyll i de obligatoriska fälten och kontrollera e-postadressen."
+            : "Complete the required fields and check your email address."}
+        </p>
+      )}
       {status === "error" && (
         <p className="text-sm text-mist" role="alert">
           {t.error}{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`} className="newsletter-link text-flagblue-bright underline">
+          <a
+            href={`mailto:${CONTACT_EMAIL}`}
+            className="newsletter-link text-flagblue-bright underline"
+          >
             {CONTACT_EMAIL}
           </a>
         </p>

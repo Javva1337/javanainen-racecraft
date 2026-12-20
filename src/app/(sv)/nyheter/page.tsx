@@ -5,7 +5,7 @@ import { CATEGORIES, getAllArticles } from "@/lib/content";
 import { DICT } from "@/lib/dictionary";
 
 export const metadata: Metadata = {
-  title: "Nyheter — racerapporter och vägen till VM",
+  title: "Racerapporter från hyrkart-VM i Vandel",
   description: DICT.sv.news.description,
   alternates: {
     canonical: "/nyheter",
@@ -25,37 +25,43 @@ export default async function NewsPage({ searchParams }: Props) {
     : articles;
 
   const filterLinkClass = (isActive: boolean) =>
-    `heading-caps border px-3 py-1.5 text-xs tracking-[0.12em] transition-colors duration-200 ${
+    `heading-caps border px-4 py-1.5 text-xs tracking-[0.12em] transition-colors duration-200 ${
       isActive
-        ? "border-flagblue bg-flagblue text-snow"
+        ? "border-flagblue bg-flagyellow text-midnight"
         : "border-line text-mist hover:border-flagblue-bright hover:text-snow"
     }`;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-      <header className="mb-10">
-        <h1 className="heading-caps text-4xl font-extrabold text-snow sm:text-5xl">{t.title}</h1>
+      <div className="mb-10">
+        <h1 className="display">{t.title}</h1>
         <p className="mt-3 max-w-2xl text-mist">{t.description}</p>
-      </header>
+      </div>
 
       {/* Kategorifilter — länkar, inte JS-state, så listan är delbar och SSR:ad */}
       <nav aria-label="Kategorifilter" className="mb-10 flex flex-wrap gap-2">
-        <Link href="/nyheter" className={filterLinkClass(activeCategory === null)}>
+        <Link
+          href="/nyheter"
+          aria-current={!activeCategory ? "page" : undefined}
+          className={filterLinkClass(activeCategory === null)}
+        >
           {t.all}
         </Link>
-        {CATEGORIES.map((category) => (
-          <Link
-            key={category}
-            href={`/nyheter?kategori=${encodeURIComponent(category)}`}
-            className={filterLinkClass(activeCategory === category)}
-          >
-            {category}
-          </Link>
-        ))}
+        {CATEGORIES.filter((cat) => articles.some((a) => a.frontmatter.category === cat)).map(
+          (category) => (
+            <Link
+              key={category}
+              href={`/nyheter?kategori=${encodeURIComponent(category)}`}
+              className={filterLinkClass(activeCategory === category)}
+            >
+              {category}
+            </Link>
+          ),
+        )}
       </nav>
 
       {filtered.length > 0 ? (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="archive-list">
           {filtered.map((article) => (
             <ArticleCard key={article.slug} article={article} lang="sv" />
           ))}

@@ -1,97 +1,72 @@
 "use client";
-
-import { useEffect, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
 import type { Lang } from "@/lib/dictionary";
-
-const COPY = {
-  sv: {
-    tagline: "Hyrkartförare från Dalarna. VM-brons 2016.",
-    hint2: "SCROLLA FÖR ATT AVSLÖJA",
-    alt: "Rickard Javanainen — i kartstolen med svenska flaggan på hjälmen. Scrolla för att se ansiktet",
-  },
-  en: {
-    tagline: "Rental kart racer from Dalarna. Worlds bronze 2016.",
-    hint2: "SCROLL TO REVEAL",
-    alt: "Rickard Javanainen — in the kart with a Swedish flag on his helmet. Scroll to see his face",
-  },
-} as const;
-
-const SRC = {
-  wide: "/images/hero-rain.jpg",
-  portrait: "/images/hero-poster.jpg",
-  alt: "/images/portrait.jpg",
-};
+import { portraits } from "@/lib/ben-home";
+import { Arrow, href } from "../ArchiveLinks";
 
 export function BenHero({ lang }: { lang: Lang }) {
-  const t = COPY[lang];
-  const root = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let raf = 0;
-
-    // Scroll: --p 0..1 över hjältens extra scrolldjup (rAF-throttlat).
-    const update = () => {
-      raf = 0;
-      if (mq.matches) {
-        el.style.setProperty("--p", "0");
-        return;
-      }
-      const r = el.getBoundingClientRect();
-      const span = Math.max(1, el.offsetHeight - window.innerHeight);
-      const p = Math.min(1, Math.max(0, -r.top / span));
-      el.style.setProperty("--p", p.toFixed(3));
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    mq.addEventListener("change", onScroll);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      mq.removeEventListener("change", onScroll);
-    };
-  }, []);
-
+  const sv = lang === "sv";
+  const [index, show] = useState(0);
+  const photo = portraits[index];
   return (
-    <section ref={root} className="bh">
-      <div className="bh-stage">
-        {/* Pressfoto: bakgrund (dämpad) + hjälmbild som tonas över till ansiktet via --p */}
-        <div className="bh-wide">
-          <div className="bh-zoom">
-            <Image src={SRC.wide} alt="" aria-hidden="true" fill priority sizes="178vh" className="bh-img bh-img--wide" />
-            <div className="bh-portrait">
-              <Image src={SRC.portrait} alt={t.alt} fill priority sizes="75vh" className="bh-img bh-img--helmet" />
-              <Image
-                src={SRC.alt}
-                alt=""
-                aria-hidden="true"
-                fill
-                sizes="75vh"
-                className="bh-img bh-img--alt"
-              />
-            </div>
+    <section className="hero" aria-labelledby="name">
+      <div className="exposure" data-slide={index}>
+        <Image
+          key={photo.src}
+          src={photo.src}
+          alt={photo.alt[lang]}
+          fill
+          sizes="(max-width: 700px) 190vw, 90vw"
+          priority={index === 0}
+        />
+      </div>
+      <div className="wrap hero-inner">
+        <div className="hero-copy">
+          <p className="eyebrow">
+            <span className="flag" aria-hidden="true" />
+            {sv ? "Svensk hyrkartförare" : "Swedish rental kart driver"}
+          </p>
+          <h1 className="display" id="name">
+            Rickard <span>Javanainen</span>
+          </h1>
+          <p className="intro">
+            {sv
+              ? "Jag vann finalracet i Italien 2016. När hela VM‑veckan räknades ihop hade jag tagit brons."
+              : "I won the final race in Italy in 2016. When the points from the whole week were added up, I’d won bronze."}
+          </p>
+          <div className="actions">
+            <a className="action primary" href="#bronset">
+              {sv ? "Läs om finalen" : "Read about the final"}
+              <Arrow turn={90} />
+            </a>
+            <Link className="action" href={href("/karriar#facit", lang)}>
+              {sv ? "Alla resultat" : "All results"}
+              <Arrow />
+            </Link>
           </div>
         </div>
-
-        <div className="bh-copy">
-          {/* BenHome har redan sidans h1 (sr-only) — den visuella rubriken är därför en p */}
-          <p className="bh-title" aria-hidden="true">
-            <span>RICKARD</span>
-            <span>JAVANAINEN</span>
-          </p>
-          <p className="bh-tagline">{t.tagline}</p>
+        <div className="camera">
+          <span aria-live="polite">{photo.caption[lang].split(" · ")[1]}</span>
+          <div className="frames" aria-hidden="true">
+            {portraits.map((p, i) => (
+              <i key={p.src} className={index === i ? "lit" : ""} />
+            ))}
+          </div>
+          <button
+            aria-label={sv ? "Föregående bild" : "Previous photo"}
+            onClick={() => show((index + portraits.length - 1) % portraits.length)}
+          >
+            <Arrow turn={180} />
+          </button>
+          <button
+            aria-label={sv ? "Nästa bild" : "Next photo"}
+            onClick={() => show((index + 1) % portraits.length)}
+          >
+            <Arrow />
+          </button>
         </div>
-        <p className="bh-hint" aria-hidden="true">
-          {t.hint2} <span className="bh-hint-arrow">↓</span>
-        </p>
       </div>
     </section>
   );

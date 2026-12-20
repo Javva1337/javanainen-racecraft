@@ -9,14 +9,28 @@ const MAX_MESSAGE_LENGTH = 5000;
  * klienten faller tillbaka på en mailto-länk.
  */
 export async function POST(request: Request) {
-  let body: { name?: unknown; email?: unknown; message?: unknown };
+  let body: { name?: unknown; email?: unknown; message?: unknown; subject?: unknown };
   try {
     body = (await request.json()) as typeof body;
   } catch {
     return NextResponse.json({ ok: false, error: "Ogiltig JSON" }, { status: 400 });
   }
 
-  const name = typeof body.name === "string" ? body.name.trim().slice(0, 200) : "";
+  if (!body || typeof body !== "object") return NextResponse.json({ ok: false }, { status: 400 });
+  const subject =
+    typeof body.subject === "string"
+      ? body.subject
+          .replace(/[\r\n]+/g, " ")
+          .trim()
+          .slice(0, 140)
+      : "";
+  const name =
+    typeof body.name === "string"
+      ? body.name
+          .replace(/[\r\n]+/g, " ")
+          .trim()
+          .slice(0, 200)
+      : "";
   const email = typeof body.email === "string" ? body.email.trim() : "";
   const message =
     typeof body.message === "string" ? body.message.trim().slice(0, MAX_MESSAGE_LENGTH) : "";
@@ -43,8 +57,8 @@ export async function POST(request: Request) {
       from: process.env.RESEND_FROM ?? `Rickard Javanainen <onboarding@resend.dev>`,
       to: [CONTACT_EMAIL],
       reply_to: email,
-      subject: `Kontaktformulär: ${name}`,
-      text: `Från: ${name} <${email}>\n\n${message}`,
+      subject: subject || `Kontaktformulär: ${name}`,
+      text: `Ämne: ${subject}\nFrån: ${name} <${email}>\n\n${message}`,
     }),
   });
 

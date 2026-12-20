@@ -15,7 +15,7 @@ type Payload = {
  * 1. SHEETS_WEBHOOK_URL satt → Apps Script lägger till rad i Google Sheet + mejlar Rickard.
  * 2. Annars BUTTONDOWN_API_KEY → prenumerant i Buttondown.
  * 3. Annars RESEND_API_KEY → adressen mejlas till Rickard.
- * 4. Annars → loggas på servern.
+ * 4. Utan ansluten tjänst returneras 503.
  */
 export async function POST(request: Request) {
   let body: Payload;
@@ -104,7 +104,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   }
 
-  // 4. Ingen kanal konfigurerad → logga.
-  console.log("[nyhetsbrev] Ny anmälan (ingen kanal konfigurerad):", cleanName, email);
-  return NextResponse.json({ ok: true });
+  // En okonfigurerad förhandsvisning ska varken spara persondata eller bekräfta en anmälan.
+  return NextResponse.json({ ok: false }, { status: 503 });
 }

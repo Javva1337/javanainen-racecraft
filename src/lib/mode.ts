@@ -20,3 +20,8 @@ export function getVmDay(now: number = Date.now()): number | null {
   const MS_PER_DAY = 24 * 60 * 60 * 1000;
   return Math.floor((now - KWC.vmStart) / MS_PER_DAY) + 1;
 }
+
+export function getCupMode(now: number = Date.now()): SiteMode {
+  if (now < KWC.nationsCupStart) return "before";
+  return now < KWC.nationsCupEnd ? "during" : "after";
+}

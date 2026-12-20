@@ -3,7 +3,7 @@ import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import type { Article } from "@/lib/content";
-import { formatDate } from "@/lib/content";
+import { formatDate, getAllArticles } from "@/lib/content";
 import { categoryLabel, DICT, type Lang } from "@/lib/dictionary";
 import { SITE_URL } from "@/lib/site";
 import { FactBox } from "./FactBox";
@@ -15,11 +15,14 @@ export function ArticleView({ article, lang }: { article: Article; lang: Lang })
   const t = DICT[lang].article;
   const { frontmatter } = article;
   const basePath = lang === "sv" ? "/nyheter" : "/en/news";
+  const articles = getAllArticles(lang);
+  const position = articles.findIndex((a) => a.slug === article.slug);
+  const next = articles[position + 1] ?? (position > 0 ? articles[0] : null);
   const url = `${SITE_URL}${basePath}/${article.slug}`;
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-      <header className="mb-8">
+      <div className="mb-8">
         <div className="mb-4 flex flex-wrap items-center gap-3 text-xs">
           <span className="heading-caps border border-flagblue px-2 py-0.5 tracking-[0.12em] text-flagblue-bright">
             {categoryLabel(frontmatter.category, lang)}
@@ -33,18 +36,23 @@ export function ArticleView({ article, lang }: { article: Article; lang: Lang })
             {formatDate(frontmatter.date, lang)} · {t.readingTime(article.readingTimeMin)}
           </span>
         </div>
-        <h1 className="heading-caps text-3xl font-bold leading-tight text-snow sm:text-4xl">
+        <h1
+          lang={article.isFallback ? "sv" : lang}
+          className="heading-caps text-3xl font-bold leading-tight text-snow sm:text-4xl"
+        >
           {frontmatter.title}
         </h1>
         {frontmatter.description && (
-          <p className="mt-4 text-lg leading-relaxed text-mist">{frontmatter.description}</p>
+          <p lang={article.isFallback ? "sv" : lang} className="mt-4 text-lg leading-relaxed text-mist">
+            {frontmatter.description}
+          </p>
         )}
         {article.isFallback && t.fallbackNotice && (
           <p className="mt-4 border-l-2 border-flagblue py-1 pl-4 text-sm text-mist-dim">
             {t.fallbackNotice}
           </p>
         )}
-      </header>
+      </div>
 
       {frontmatter.image && (
         <div className="relative mb-8 aspect-[16/9] overflow-hidden border border-line">
@@ -61,11 +69,8 @@ export function ArticleView({ article, lang }: { article: Article; lang: Lang })
 
       <FactBox frontmatter={frontmatter} lang={lang} />
 
-      <div className="prose-rj">
-        <MDXRemote
-          source={article.body}
-          options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }}
-        />
+      <div lang={article.isFallback ? "sv" : lang} className="prose-rj">
+        <MDXRemote source={article.body} options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }} />
       </div>
 
       {frontmatter.tomorrow && (
@@ -73,10 +78,29 @@ export function ArticleView({ article, lang }: { article: Article; lang: Lang })
           <p className="heading-caps mb-1 text-xs tracking-[0.14em] text-flagyellow">
             {t.tomorrowHeading}
           </p>
-          <p className="text-mist">{frontmatter.tomorrow}</p>
+          <p lang={article.isFallback ? "sv" : lang} className="text-mist">
+            {frontmatter.tomorrow}
+          </p>
         </aside>
       )}
 
+      {next && (
+        <Link className="read-on" href={basePath + "/" + next.slug}>
+          <span className="label">
+            {lang === "sv" ? "Läs också" : "Read next"}
+            {next.isFallback ? " · In Swedish" : ""} →
+          </span>
+          <strong lang={next.isFallback ? "sv" : lang}>{next.frontmatter.title}</strong>
+        </Link>
+      )}
+      <div className="shortcuts">
+        <Link href={lang === "sv" ? "/vm-2026" : "/en/vm-2026"}>
+          {lang === "sv" ? "VM-resultat dag för dag" : "Daily Worlds results"}
+        </Link>
+        <Link href={lang === "sv" ? "/karriar#facit" : "/en/career#facit"}>
+          {lang === "sv" ? "Alla resultat" : "All results"}
+        </Link>
+      </div>
       <ShareButtons url={url} title={frontmatter.title} lang={lang} />
 
       <p className="mt-10">
@@ -94,7 +118,7 @@ export function ArticleView({ article, lang }: { article: Article; lang: Lang })
         date={frontmatter.date}
         url={url}
         image={`${url}/opengraph-image`}
-        lang={lang}
+        lang={article.isFallback ? "sv" : lang}
       />
     </article>
   );

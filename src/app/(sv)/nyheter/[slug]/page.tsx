@@ -23,12 +23,15 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       canonical: `/nyheter/${slug}`,
       languages: {
         "sv-SE": `/nyheter/${slug}`,
-        "en": `/en/news/${slug}`,
+        en: `/en/news/${slug}`,
         "x-default": `/nyheter/${slug}`,
       },
     },
     openGraph: {
       type: "article",
+      images: [
+        { url: `/nyheter/${slug}/opengraph-image`, width: 1200, height: 630, alt: frontmatter.title },
+      ],
       title: frontmatter.title,
       description: frontmatter.description,
       publishedTime: frontmatter.date,

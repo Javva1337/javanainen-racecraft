@@ -1,20 +1,8 @@
-import { Header } from "@/components/Header";
-import { ChromeGate, MainGate } from "@/components/ChromeGate";
-import { Footer } from "@/components/Footer";
-import { HtmlLang } from "@/components/HtmlLang";
-import { getSiteMode } from "@/lib/mode";
+import { SiteFrame, siteMetadata } from "@/components/SiteFrame";
+export { viewport } from "@/components/SiteFrame";
 
-export default function EnglishLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <>
-      <HtmlLang lang="en" />
-      <ChromeGate>
-        <Header lang="en" mode={getSiteMode()} />
-      </ChromeGate>
-      <MainGate>{children}</MainGate>
-      <ChromeGate>
-        <Footer lang="en" />
-      </ChromeGate>
-    </>
-  );
+export const metadata = siteMetadata("en");
+
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return <SiteFrame lang="en">{children}</SiteFrame>;
 }

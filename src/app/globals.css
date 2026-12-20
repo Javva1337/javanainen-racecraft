@@ -7,16 +7,16 @@
  * Gult får aldrig ligga på ljus botten (WCAG).
  */
 @theme {
-  --color-midnight: #0a1628;
-  --color-midnight-800: #0d1b2e;
-  --color-midnight-700: #14263f;
-  --color-line: #223752;
-  --color-flagblue: #006aa7;
-  --color-flagblue-bright: #3d9bd1;
-  --color-flagyellow: #fecc02;
-  --color-snow: #f7f5f0;
-  --color-mist: #a9b9cc;
-  --color-mist-dim: #7e90a8;
+  --color-midnight: #09090a;
+  --color-midnight-800: #131315;
+  --color-midnight-700: #212124;
+  --color-line: #38383c;
+  --color-flagblue: #685c00;
+  --color-flagblue-bright: #ffde00;
+  --color-flagyellow: #ffde00;
+  --color-snow: #fafafa;
+  --color-mist: #ccccd0;
+  --color-mist-dim: #a9a9af;
 
   --font-display: var(--font-archivo), "Archivo", "Arial Narrow", sans-serif;
   --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
@@ -43,7 +43,7 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
   }
 
   body {
@@ -114,8 +114,10 @@
     color: var(--color-midnight);
   }
 
-  .btn-primary:hover {
+  @media (hover: hover) {
+    .btn-primary:hover {
     background-color: #ffd83d;
+  }
   }
 
   .btn-secondary {
@@ -123,14 +125,15 @@
     color: var(--color-snow);
   }
 
-  .btn-secondary:hover {
+  @media (hover: hover) {
+    .btn-secondary:hover {
     border-color: var(--color-flagblue-bright);
+  }
   }
 
   /* Scroll-in-avslöjande (styrs av <Reveal>) */
   .reveal {
-    opacity: 0;
-    transform: translateY(12px);
+    opacity: 1;
     transition:
       opacity 500ms var(--ease-out-strong),
       transform 500ms var(--ease-out-strong);
@@ -199,8 +202,10 @@
     text-underline-offset: 3px;
   }
 
-  .prose-rj a:hover {
+  @media (hover: hover) {
+    .prose-rj a:hover {
     color: var(--color-snow);
+  }
   }
 
   .prose-rj ul,

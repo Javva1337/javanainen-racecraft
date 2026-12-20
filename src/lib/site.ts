@@ -4,7 +4,8 @@
  */
 
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://rickardjavanainen.se";
+  (process.env.NEXT_PUBLIC_SITE_URL || "https://www.rickardjavanainen.se")
+    .replace(/^https?:\/\/rickardjavanainen\.se(?=\/|$)/, "https://www.rickardjavanainen.se").replace(/\/$/, "");
 
 export const SITE_NAME = "Rickard Javanainen";
 export const CONTACT_EMAIL = "rickard@rickardjavanainen.se";
@@ -87,13 +88,13 @@ export const KWC = {
 } as const;
 
 export const TAGLINE = {
-  sv: "Körde hyrkart-VM 2026 för Sverige — 41:a av 180 · Vandel, Danmark",
-  en: "Raced for Sweden at the 2026 Kart World Championship — 41st of 180 · Vandel, Denmark",
+  sv: "Svensk hyrkartförare · VM-brons i Italien 2016",
+  en: "Swedish rental kart driver · World bronze in Italy, 2016",
 } as const;
 
 export const DEFAULT_TITLE = {
-  sv: "Rickard Javanainen — svensk förare i hyrkart-VM | KWC 2026",
-  en: "Rickard Javanainen — Sweden's Rental Kart World Championship Driver | KWC 2026",
+  sv: "Rickard Javanainen | Hyrkart, VM-brons och racerapporter",
+  en: "Rickard Javanainen | Swedish rental kart racer and World bronze medallist",
 } as const;
 
 export const DEFAULT_DESCRIPTION = {

@@ -61,7 +61,7 @@ export const DICT = {
     newsletter: {
       placeholder: "din@epost.se",
       namePlaceholder: "Ditt namn",
-      button: "Få rapporterna direkt i mejlen",
+      button: "Prenumerera",
       pending: "Skickar …",
       success:
         "Tack, du är anmäld! Nya racerapporter kommer direkt i inkorgen.",
@@ -80,7 +80,7 @@ export const DICT = {
       messagePlaceholder: "Ditt meddelande...",
       send: "Skicka förfrågan",
       pending: "Skickar …",
-      success: "Tack för ditt meddelande! Jag återkommer så snart jag kan.",
+      success: "Tack för ditt meddelande! Ditt mejl har skickats.",
       error: "Något gick fel. Prova igen, eller mejla",
       mailtoSubject: (name: string) => `Kontakt från ${name}`,
     },
@@ -94,7 +94,7 @@ export const DICT = {
         bestFinish: "Bästa placering",
         bestFinishToday: "Bästa placering idag",
         standing: "Totalställning",
-        nationsCup: "Nations Cup — Sverige",
+        nationsCup: "Nations Cup · Sverige",
       },
       share: {
         heading: "Dela",
@@ -102,14 +102,14 @@ export const DICT = {
         copied: "Kopierad!",
       },
       fallbackNotice: null as string | null,
-      backToList: "Alla nyheter",
+      backToList: "Alla rapporter",
       tomorrowHeading: "Imorgon",
     },
     news: {
-      title: "Nyheter",
+      title: "Rapporter",
       description:
-        "Racerapporter och berättelser från vägen till hyrkart-VM 2026, skrivna av föraren själv. Under VM publicerades en ny rapport varje tävlingskväll.",
-      all: "Alla nyheter",
+        "Här har jag samlat rapporterna från hyrkart-VM i Vandel och det jag skrev inför resan.",
+      all: "Alla rapporter",
       empty: "Inga artiklar i den här kategorin ännu.",
     },
     home: {
@@ -121,7 +121,7 @@ export const DICT = {
       liveBanner: "VM pågår, läs dagens rapport →",
       afterBanner: "VM 2026 — så gick det →",
       latestNews: "Senaste nytt",
-      allNews: "Alla nyheter →",
+      allNews: "Alla rapporter →",
       followVm: "Följ VM-rapporterna",
       becomePartner: "Se möjligheter som partner",
       seeCareer: "Se karriären",
@@ -251,7 +251,7 @@ export const DICT = {
       messagePlaceholder: "Your message...",
       send: "Send",
       pending: "Sending …",
-      success: "Thanks for your message! I'll get back to you as soon as I can.",
+      success: "Thanks for your message! Your email has been sent.",
       error: "Something went wrong. Try again, or email",
       mailtoSubject: (name: string) => `Contact from ${name}`,
     },
@@ -274,13 +274,13 @@ export const DICT = {
       },
       fallbackNotice:
         "This article has not been translated yet, so the Swedish original is shown." as string | null,
-      backToList: "All news",
+      backToList: "All reports",
       tomorrowHeading: "Tomorrow",
     },
     news: {
-      title: "News",
+      title: "Race reports",
       description:
-        "Race reports, the campaign and the road to the 2026 Kart World Championship, written by the driver himself.",
+        "My race reports from Vandel and the stories I wrote before leaving for the 2026 Kart World Championship.",
       all: "All",
       empty: "No articles in this category yet.",
     },
@@ -293,7 +293,7 @@ export const DICT = {
       liveBanner: "The Worlds are live, read today's report →",
       afterBanner: "Worlds 2026 — how it went →",
       latestNews: "Latest news",
-      allNews: "All news →",
+      allNews: "All reports →",
       followVm: "Follow the Worlds",
       becomePartner: "Become a partner",
       seeCareer: "See the career",
@@ -363,12 +363,10 @@ export const DICT = {
 export type Dictionary = (typeof DICT)["sv"] | (typeof DICT)["en"];
 
 /** Statiska sidpar (sv ↔ en). Artikelsidor hanteras med regex nedan. */
-const PATH_MAP: ReadonlyArray<readonly [string, string]> = [
+export const PATH_MAP: ReadonlyArray<readonly [string, string]> = [
   ["/", "/en"],
   ["/vm-2026", "/en/vm-2026"],
-  /** SV-only-sida — språkväxlaren landar på närmaste engelska motsvarighet.
-      Måste ligga EFTER /vm-2026-paret: en→sv-uppslaget tar första träffen. */
-  ["/vm-2026/nations-cup", "/en/vm-2026"],
+  ["/vm-2026/nations-cup", "/en/vm-2026/nations-cup"],
   ["/nyheter", "/en/news"],
   ["/karriar", "/en/career"],
   ["/om", "/en/about"],

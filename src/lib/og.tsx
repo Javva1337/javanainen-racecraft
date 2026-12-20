@@ -14,12 +14,12 @@ export const OG_SIZE = { width: 1200, height: 630 };
 export const OG_CONTENT_TYPE = "image/png";
 
 const COLORS = {
-  midnight: "#0A1628",
+  midnight: "#0a0a0b",
   snow: "#F7F5F0",
   mist: "#A9B9CC",
   mistDim: "#7E90A8",
-  flagblue: "#006AA7",
-  flagyellow: "#FECC02",
+  flagblue: "#ffdf00",
+  flagyellow: "#ffdf00",
 };
 
 async function readAsset(...segments: string[]): Promise<Buffer> {
@@ -70,9 +70,9 @@ function KurbitsRow() {
 function FlagSweOg() {
   return (
     <svg viewBox="0 0 16 10" width={29} height={18}>
-      <rect width="16" height="10" fill="#006AA7" />
-      <rect x="5" width="2" height="10" fill="#FECC02" />
-      <rect y="4" width="16" height="2" fill="#FECC02" />
+      <rect width="16" height="10" fill="#ffdf00" />
+      <rect x="5" width="2" height="10" fill="#ffdf00" />
+      <rect y="4" width="16" height="2" fill="#ffdf00" />
     </svg>
   );
 }
@@ -97,7 +97,7 @@ export type OgOptions = {
 export async function buildOgImage(options: OgOptions): Promise<ImageResponse> {
   const { title, subtitle, day, keyStat, date, showPartners, lang = "sv" } = options;
   const dayLabel = lang === "sv" ? `VM DAG ${day}` : `WORLDS DAY ${day}`;
-  const partnersLabel = lang === "sv" ? "Möjliggörs av" : "Made possible by";
+  const partnersLabel = lang === "sv" ? "Med stöd av" : "Made possible by";
   const footerLabel = lang === "sv" ? "Hyrkart-VM · Vandel 2026" : "Kart Worlds · Vandel 2026";
   const fonts = await loadFonts();
   const logos = showPartners ? await loadPartnerLogos() : null;
@@ -251,7 +251,7 @@ export async function buildOgImage(options: OgOptions): Promise<ImageResponse> {
               color: COLORS.mistDim,
             }}
           >
-            rickardjavanainen.se
+            www.rickardjavanainen.se
           </span>
           {logos ? (
             <div style={{ display: "flex", alignItems: "center", gap: 20 }}>

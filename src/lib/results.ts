@@ -3,6 +3,8 @@
  * härifrån — siffrorna kan aldrig glida isär.
  */
 
+import { KWC } from "./site";
+
 export type ResultRow = {
   competition: string;
   place: { sv: string; en: string };
@@ -10,6 +12,7 @@ export type ResultRow = {
   result: { sv: string; en: string };
   /** Pallplats (topp 3 totalt) → gul punkt */
   podium: boolean;
+  final?: boolean;
   note?: { sv: string; en: string };
 };
 
@@ -24,6 +27,7 @@ export const RESULTS: ResultRow[] = [
   },
   {
     competition: "KWC — VM",
+    final: true,
     place: { sv: "Italien", en: "Italy" },
     year: 2015,
     result: { sv: "11:e av 127", en: "11th of 127" },
@@ -31,6 +35,7 @@ export const RESULTS: ResultRow[] = [
   },
   {
     competition: "KWC — VM",
+    final: true,
     place: { sv: "Italien", en: "Italy" },
     year: 2016,
     result: { sv: "3:e av 102", en: "3rd of 102" },
@@ -42,6 +47,7 @@ export const RESULTS: ResultRow[] = [
   },
   {
     competition: "KWC — VM",
+    final: true,
     place: { sv: "Spanien", en: "Spain" },
     year: 2017,
     result: { sv: "12:e av 172", en: "12th of 172" },
@@ -56,6 +62,7 @@ export const RESULTS: ResultRow[] = [
   },
   {
     competition: "KWC — VM",
+    final: true,
     place: { sv: "Polen", en: "Poland" },
     year: 2018,
     result: { sv: "14:e av 131", en: "14th of 131" },
@@ -84,7 +91,7 @@ export const RESULTS: ResultRow[] = [
     competition: "KWC — VM",
     place: { sv: "Danmark", en: "Denmark" },
     year: 2026,
-    result: { sv: "41:a av 180", en: "41st of 180" },
+    result: KWC.result2026,
     podium: false,
     note: {
       sv: "Semifinal, tre pallplatser i kvalheaten",
@@ -116,16 +123,22 @@ export const STORY_FACTS = {
 } as const;
 
 /** "Javanainen i siffror" */
+export const worlds = RESULTS.filter((row) => row.competition.startsWith("KWC"));
+export const titles = RESULTS.filter(
+  (row) => row.competition.startsWith("SRKC") && row.result.en === "1st",
+);
+export const italy = worlds.find((row) => row.year === 2016)!;
+export const finals = worlds.filter((row) => row.final);
 export const STATS = [
   {
-    value: 5,
+    value: worlds.length,
     label: {
       sv: "Genomförda VM-starter",
       en: "World Championship starts",
     },
   },
   {
-    value: 4,
+    value: finals.length,
     label: { sv: "VM-finaler", en: "World Championship finals" },
   },
   {
@@ -135,12 +148,12 @@ export const STATS = [
     suffix: { sv: ":a", en: "rd" },
   },
   {
-    value: 2,
+    value: titles.length,
     label: { sv: "SRKC-titlar", en: "SRKC titles" },
   },
   {
     /** VM Danmark 2026 — 180 förare i startfältet */
-    value: 180,
+    value: KWC.driverCount,
     label: { sv: "Största startfält jag kört i", en: "Largest field raced" },
   },
 ] as const;
