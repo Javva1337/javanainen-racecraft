@@ -34,3 +34,4 @@ Använd datumet för observationen i formatet YYYY-MM-DD. Lägg nya rader sist.
 | Datum | Fynd | Regel | Status |
 |---|---|---|---|
 | 2026-12-20 | LOKAL-001 Vitest finns men separat lint-kommando saknas. | Kör Vitest och Next-bygget och redovisa saknad lint separat. | NY 1/3 |
+| 2026-12-29 | SAK-001 Beroendegranskningen hittade advisorymatchningar. | Uppdatera patchar och kompatibla transitiva paket; verifiera lockfilen, lokalt bygge och servering separat. | NY 1/3 |
